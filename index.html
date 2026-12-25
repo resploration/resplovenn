@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ResploVenn — Interactive 2, 3 & 4-set Venn diagram tool for researchers and students. Powered by Resploration." />
+  <meta property="og:title" content="ResploVenn — Powered by Resploration" />
+  <meta property="og:description" content="Visualize intersections. Discover connections. Interactive, color-customizable 2, 3 & 4-set Venn diagrams that run privately in your browser." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='15' cy='16' r='11' fill='%233B82F6' fill-opacity='0.5' stroke='%231D4ED8' stroke-width='2'/%3E%3Ccircle cx='25' cy='16' r='11' fill='%2314B8A6' fill-opacity='0.5' stroke='%230F766E' stroke-width='2'/%3E%3Ccircle cx='20' cy='25' r='9' fill='%238B5CF6' fill-opacity='0.45' stroke='%236D28D9' stroke-width='2'/%3E%3C/svg%3E" />
+  <title>ResploVenn — Visualize intersections. Discover connections.</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 44 40" width="38" height="35" aria-hidden="true">
+        <circle cx="16.5" cy="15.5" r="11.5" fill="#3B82F6" fill-opacity="0.52" stroke="#1D4ED8" stroke-width="1.8" />
+        <circle cx="27.5" cy="15.5" r="11.5" fill="#14B8A6" fill-opacity="0.50" stroke="#0F766E" stroke-width="1.8" />
+        <circle cx="22" cy="25" r="9.5" fill="#8B5CF6" fill-opacity="0.44" stroke="#6D28D9" stroke-width="1.8" />
+      </svg>
+      <div>
+        <div class="brand-title-row">
+          <h1>ResploVenn</h1>
+          <span class="powered-badge">Powered by Resploration</span>
+        </div>
+        <p class="subtitle">Visualize intersections. Discover connections.</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="control-with-help">
+        <div class="segmented" role="group" aria-label="Number of sets">
+          <button type="button" class="seg-btn" data-set-count="2">2 Sets</button>
+          <button type="button" class="seg-btn" data-set-count="3">3 Sets</button>
+          <button type="button" class="seg-btn active" data-set-count="4">4 Sets</button>
+        </div>
+        <button type="button" class="help-btn" data-help="setCount" aria-label="Help: Number of sets">?</button>
+      </div>
+
+      <div class="sample-group">
+        <button type="button" class="btn btn-ghost" id="btnLoadSample" title="Load sample gene dataset">Sample Data</button>
+        <button type="button" class="btn btn-ghost" id="btnClearAll" title="Clear all lists and reset to SET-A…SET-D">Clear All</button>
+        <button type="button" class="help-btn" data-help="sampleClear" aria-label="Help: Sample data and clear all">?</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT: DATA INPUTS -->
+    <section class="panel inputs-panel" aria-label="Input lists">
+      <div class="panel-header">
+        <div class="title-with-help">
+          <h2>Data Lists</h2>
+          <button type="button" class="help-btn" data-help="dataLists" aria-label="Help: Data lists">?</button>
+        </div>
+        <span class="meta-pill" id="totalUniquePill">0 unique items</span>
+      </div>
+      <div id="setInputsContainer" class="set-inputs-list"></div>
+    </section>
+
+    <!-- CENTER: DIAGRAM STAGE -->
+    <section class="stage-column">
+      <div class="panel diagram-panel">
+        <div class="diagram-toolbar">
+          <div class="toolbar-group">
+            <label class="toggle-chip" title="Show/hide region counts (also opens number font controls)">
+              <input type="checkbox" id="showCounts" checked />
+              <span>Counts</span>
+            </label>
+            <label class="toggle-chip" title="Show/hide percentages">
+              <input type="checkbox" id="showPercentages" checked />
+              <span>%</span>
+            </label>
+            <label class="toggle-chip" title="Show/hide draggable set titles (also opens title font controls)">
+              <input type="checkbox" id="showSetNames" checked />
+              <span>Set Names</span>
+            </label>
+            <label class="toggle-chip" title="Show/hide region IDs (e.g. A, AB, ABCD)">
+              <input type="checkbox" id="showRegionKeys" />
+              <span>Region IDs</span>
+            </label>
+            <button type="button" class="help-btn" data-help="displayToggles" aria-label="Help: Display toggles and font styling">?</button>
+          </div>
+
+          <div class="toolbar-group export-group">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnResetPositions" title="Reset dragged set titles back to default positions">Reset Titles</button>
+            <button type="button" class="btn btn-secondary" id="btnCopySvg">Copy SVG</button>
+            <button type="button" class="btn btn-secondary" id="btnExportSvg">SVG</button>
+            <button type="button" class="btn btn-primary" id="btnExportPng">PNG</button>
+            <button type="button" class="help-btn" data-help="exports" aria-label="Help: Export options">?</button>
+          </div>
+        </div>
+
+        <!-- CONTEXTUAL FONT & STYLE BAR (shown when clicking a Set Title or Region Number) -->
+        <div id="textStyleBar" class="text-style-bar" hidden>
+          <div class="tsb-target">
+            <span class="tsb-badge" id="tsbBadge">Title</span>
+            <strong id="tsbLabel">SET-A</strong>
+            <button type="button" class="help-btn help-btn-sm" data-help="textStyleBar" aria-label="Help: Text font and size editor">?</button>
+          </div>
+
+          <div class="tsb-controls">
+            <select id="tsbFontFamily" class="tsb-select" aria-label="Font family">
+              <option value='Inter, "Segoe UI", Roboto, Arial, sans-serif'>Sans (Clean)</option>
+              <option value="Arial, Helvetica, sans-serif">Arial</option>
+              <option value="Georgia, serif">Georgia</option>
+              <option value='"Times New Roman", Times, serif'>Times New Roman</option>
+              <option value="Verdana, Geneva, sans-serif">Verdana</option>
+              <option value='"Trebuchet MS", sans-serif'>Trebuchet MS</option>
+              <option value="Calibri, Arial, sans-serif">Calibri</option>
+              <option value='"Courier New", Courier, monospace'>Courier New</option>
+            </select>
+
+            <div class="tsb-size-group" title="Font size in px">
+              <span class="tsb-mini-label">Size</span>
+              <input type="range" id="tsbFontSizeRange" min="8" max="36" step="1" value="15" aria-label="Font size slider" />
+              <input type="number" id="tsbFontSizeNum" min="8" max="42" step="1" value="15" class="tsb-num-input" aria-label="Font size value" />
+            </div>
+
+            <button type="button" class="tsb-toggle-btn" id="tsbBoldBtn" title="Bold"><strong>B</strong></button>
+            <button type="button" class="tsb-toggle-btn" id="tsbItalicBtn" title="Italic"><em>I</em></button>
+
+            <div class="tsb-color-group" title="Text color">
+              <input type="color" id="tsbColorInput" value="#0F172A" aria-label="Selected text color" />
+              <button type="button" class="link-btn" id="tsbColorAutoBtn" title="Reset to automatic high-contrast color">Auto</button>
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-sm" id="tsbApplyAllBtn" title="Apply font style & size to all set titles">Apply to All</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="tsbResetPosBtn" title="Snap this title back to default position">Reset Pos</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="tsbCloseBtn" title="Close text style bar">✕</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <div class="canvas-title-row">
+            <input
+              type="text"
+              id="diagramTitleInput"
+              class="diagram-title-input"
+              placeholder="Optional diagram title (click to type)"
+              aria-label="Diagram title"
+            />
+          </div>
+
+          <div id="emptyHintBanner" class="empty-hint-banner">
+            <span>Add items in <strong>Data Lists</strong> on the left to fill the diagram — or click <strong>Sample Data</strong> to preview.</span>
+          </div>
+
+          <svg
+            id="vennSvg"
+            viewBox="0 0 760 580"
+            role="img"
+            aria-label="Interactive Venn diagram"
+            xmlns="http://www.w3.org/2000/svg"
+          ></svg>
+          <div id="vennTooltip" class="venn-tooltip" hidden></div>
+        </div>
+
+        <div class="canvas-hint">
+          <div class="title-with-help">
+            <span><strong>Tip:</strong> Drag any set title to reposition it. Click a title or number to edit its font & size.</span>
+            <button type="button" class="help-btn help-btn-sm" data-help="canvasInteraction" aria-label="Help: Canvas interaction">?</button>
+          </div>
+          <span class="hint-stats" id="diagramStats">4 sets · 15 regions</span>
+        </div>
+      </div>
+
+      <!-- SUMMARY TABLE BELOW DIAGRAM -->
+      <div class="panel table-panel">
+        <div class="panel-header">
+          <div class="title-with-help">
+            <h2>All Intersections</h2>
+            <button type="button" class="help-btn" data-help="intersectionsTable" aria-label="Help: All intersections table">?</button>
+          </div>
+          <div class="table-actions">
+            <input type="text" id="tableFilter" class="input-compact" placeholder="Filter regions..." aria-label="Filter intersection regions" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportCsv">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th style="width: 34px;">Fill</th>
+                <th>Region</th>
+                <th>Sets Included</th>
+                <th class="num">Count</th>
+                <th class="num">% of Total</th>
+                <th class="num">Action</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: APPEARANCE & INSPECTOR -->
+    <aside class="right-column">
+      <div class="panel inspector-panel">
+        <div class="panel-tabs" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" data-tab="colors" aria-selected="true">Colors & Style</button>
+          <button type="button" class="tab-btn" role="tab" data-tab="inspector" aria-selected="false">
+            Region Items
+            <span class="tab-badge" id="selectedCountBadge">—</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: COLORS & STYLE -->
+        <div class="tab-pane active" id="tab-colors" role="tabpanel">
+          <div class="control-section">
+            <div class="section-title-row">
+              <div class="title-with-help">
+                <h3>Color Palettes</h3>
+                <button type="button" class="help-btn help-btn-sm" data-help="palettes" aria-label="Help: Color palettes">?</button>
+              </div>
+              <button type="button" class="link-btn" id="btnRandomColors">Shuffle</button>
+            </div>
+            <div id="paletteGrid" class="palette-grid"></div>
+          </div>
+
+          <div class="control-section">
+            <div class="section-title-row">
+              <div class="title-with-help">
+                <h3>Individual Set Fill Colors</h3>
+                <button type="button" class="help-btn help-btn-sm" data-help="setColors" aria-label="Help: Individual set colors">?</button>
+              </div>
+            </div>
+            <div id="setColorControls" class="set-color-controls"></div>
+          </div>
+
+          <div class="control-section">
+            <div class="section-title-row">
+              <div class="title-with-help">
+                <h3>Fill & Blending</h3>
+                <button type="button" class="help-btn help-btn-sm" data-help="blending" aria-label="Help: Fill opacity, blending, and borders">?</button>
+              </div>
+            </div>
+            <div class="slider-row">
+              <label for="fillOpacityRange">Fill Opacity</label>
+              <span class="mono-val" id="fillOpacityVal">46%</span>
+            </div>
+            <input type="range" id="fillOpacityRange" min="0" max="100" value="46" />
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="blendModeSelect">Color Blend</label>
+                <select id="blendModeSelect">
+                  <option value="multiply" selected>Multiply (Rich)</option>
+                  <option value="normal">Normal (Layered)</option>
+                  <option value="darken">Darken</option>
+                  <option value="screen">Screen (Bright)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="strokeStyleSelect">Border Style</label>
+                <select id="strokeStyleSelect">
+                  <option value="match" selected>Match Fill</option>
+                  <option value="dark">Dark Slate</option>
+                  <option value="white">Crisp White</option>
+                  <option value="black">Solid Black</option>
+                  <option value="none">No Border</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <label for="strokeWidthRange">Border Width</label>
+              <span class="mono-val" id="strokeWidthVal">2.2 px</span>
+            </div>
+            <input type="range" id="strokeWidthRange" min="0" max="6" step="0.2" value="2.2" />
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="dashedBorder" />
+              <span>Dashed outlines</span>
+            </label>
+          </div>
+
+          <!-- DEDICATED FONT STYLE & SIZE CONTROLS -->
+          <div class="control-section" id="fontsSection">
+            <div class="section-title-row">
+              <div class="title-with-help">
+                <h3>Font Style & Size</h3>
+                <button type="button" class="help-btn help-btn-sm" data-help="fonts" aria-label="Help: Font style and size">?</button>
+              </div>
+            </div>
+
+            <div class="font-subcard" id="titleFontCard">
+              <div class="font-subcard-header">
+                <span>Set Titles</span>
+                <button type="button" class="link-btn" id="btnResetTitlePosSidebar">Reset Positions</button>
+              </div>
+              <div class="field">
+                <select id="titleFontFamilySelect" aria-label="Default set title font family">
+                  <option value='Inter, "Segoe UI", Roboto, Arial, sans-serif'>Sans (Clean)</option>
+                  <option value="Arial, Helvetica, sans-serif">Arial</option>
+                  <option value="Georgia, serif">Georgia</option>
+                  <option value='"Times New Roman", Times, serif'>Times New Roman</option>
+                  <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                  <option value='"Trebuchet MS", sans-serif'>Trebuchet MS</option>
+                  <option value="Calibri, Arial, sans-serif">Calibri</option>
+                  <option value='"Courier New", Courier, monospace'>Courier New</option>
+                </select>
+              </div>
+              <div class="slider-row">
+                <label for="titleFontSizeRange">Title Size</label>
+                <span class="mono-val" id="titleFontSizeVal">15 px</span>
+              </div>
+              <div class="font-inline-bar">
+                <input type="range" id="titleFontSizeRange" min="10" max="34" step="1" value="15" />
+                <button type="button" class="tsb-toggle-btn active" id="titleBoldBtn" title="Bold set titles"><strong>B</strong></button>
+                <button type="button" class="tsb-toggle-btn" id="titleItalicBtn" title="Italic set titles"><em>I</em></button>
+              </div>
+            </div>
+
+            <div class="font-subcard" id="numberFontCard">
+              <div class="font-subcard-header">
+                <span>Numbers Inside Venn</span>
+                <span class="tiny-note">Counts & %</span>
+              </div>
+              <div class="field">
+                <select id="numFontFamilySelect" aria-label="Region number font family">
+                  <option value='Inter, "Segoe UI", Roboto, Arial, sans-serif'>Sans (Clean)</option>
+                  <option value="Arial, Helvetica, sans-serif">Arial</option>
+                  <option value="Georgia, serif">Georgia</option>
+                  <option value='"Times New Roman", Times, serif'>Times New Roman</option>
+                  <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                  <option value='"Trebuchet MS", sans-serif'>Trebuchet MS</option>
+                  <option value="Calibri, Arial, sans-serif">Calibri</option>
+                  <option value='"Courier New", Courier, monospace'>Courier New</option>
+                </select>
+              </div>
+              <div class="slider-row">
+                <label for="numFontSizeRange">Number Size</label>
+                <span class="mono-val" id="numFontSizeVal">17 px</span>
+              </div>
+              <div class="font-inline-bar">
+                <input type="range" id="numFontSizeRange" min="9" max="34" step="1" value="17" />
+                <button type="button" class="tsb-toggle-btn active" id="numBoldBtn" title="Bold region numbers"><strong>B</strong></button>
+                <button type="button" class="tsb-toggle-btn" id="numItalicBtn" title="Italic region numbers"><em>I</em></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-section">
+            <div class="section-title-row">
+              <div class="title-with-help">
+                <h3>Canvas & Labels</h3>
+                <button type="button" class="help-btn help-btn-sm" data-help="canvasLabels" aria-label="Help: Canvas background and label colors">?</button>
+              </div>
+            </div>
+            <div class="bg-swatches" id="bgSwatches"></div>
+            <div class="inline-color-row">
+              <label for="canvasBgInput">Custom Canvas Color</label>
+              <div class="color-combo">
+                <input type="color" id="canvasBgInput" value="#ffffff" />
+                <input type="text" id="canvasBgHex" class="hex-input" value="#FFFFFF" maxlength="7" aria-label="Canvas background hex color" />
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="transparentExport" />
+              <span>Transparent PNG/SVG background</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="autoTextColor" checked />
+              <span>Auto-contrast label text colors</span>
+            </label>
+
+            <div class="field-grid" id="manualTextColorRow">
+              <div class="field">
+                <label for="labelTextColor">Number Color</label>
+                <input type="color" id="labelTextColor" value="#0f172a" />
+              </div>
+              <div class="field">
+                <label for="titleTextColor">Set Name Color</label>
+                <input type="color" id="titleTextColor" value="#1e293b" />
+              </div>
+            </div>
+          </div>
+
+          <div class="control-section">
+            <div class="section-title-row">
+              <div class="title-with-help">
+                <h3>Parsing Options</h3>
+                <button type="button" class="help-btn help-btn-sm" data-help="parsing" aria-label="Help: Parsing and matching rules">?</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="delimiterSelect">Item Separator</label>
+              <select id="delimiterSelect">
+                <option value="auto" selected>Auto (line, comma, tab, semicolon)</option>
+                <option value="newline">Newline only</option>
+                <option value="comma">Comma (,)</option>
+                <option value="semicolon">Semicolon (;)</option>
+                <option value="tab">Tab</option>
+                <option value="whitespace">Any whitespace</option>
+              </select>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="caseSensitive" />
+              <span>Case-sensitive matching</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="trimWhitespace" checked />
+              <span>Trim surrounding spaces</span>
+            </label>
+            <button type="button" class="btn btn-ghost full-width" id="btnResetStyle">Reset Appearance Defaults</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: REGION INSPECTOR -->
+        <div class="tab-pane" id="tab-inspector" role="tabpanel">
+          <div id="inspectorEmpty" class="inspector-empty">
+            <p>Click any region on the Venn diagram or in the table below to view its exact elements, percentages, and custom region fill color.</p>
+          </div>
+
+          <div id="inspectorContent" hidden>
+            <div class="region-banner" id="regionBanner">
+              <div>
+                <h3 id="inspectorRegionTitle">Region</h3>
+                <p id="inspectorRegionDesc" class="inspector-desc"></p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnClearSelection" title="Clear selection">✕</button>
+            </div>
+
+            <div class="stat-chips">
+              <div class="stat-chip">
+                <span class="stat-label">Items</span>
+                <strong id="inspectorCount">0</strong>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-label">% of Union</span>
+                <strong id="inspectorPercent">0%</strong>
+              </div>
+            </div>
+
+            <div class="control-section custom-region-box">
+              <div class="section-title-row">
+                <div class="title-with-help">
+                  <h4>Custom Fill for This Region</h4>
+                  <button type="button" class="help-btn help-btn-sm" data-help="customRegionFill" aria-label="Help: Custom region fill color">?</button>
+                </div>
+                <button type="button" class="link-btn" id="btnResetRegionColor">Use Blend</button>
+              </div>
+              <div class="inline-color-row">
+                <span class="tiny-note">Override only this overlap:</span>
+                <div class="color-combo">
+                  <input type="color" id="regionCustomColor" value="#f59e0b" />
+                  <input type="text" id="regionCustomHex" class="hex-input" value="#F59E0B" maxlength="7" aria-label="Custom region fill hex color" />
+                </div>
+              </div>
+              <div class="slider-row">
+                <label for="regionCustomOpacity">Override Opacity</label>
+                <span class="mono-val" id="regionCustomOpacityVal">78%</span>
+              </div>
+              <input type="range" id="regionCustomOpacity" min="10" max="100" value="78" />
+            </div>
+
+            <div class="inspector-list-toolbar">
+              <input type="text" id="itemSearchInput" class="input-compact" placeholder="Search items..." aria-label="Search region items" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCopyItems">Copy</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadItems">.txt</button>
+            </div>
+
+            <textarea
+              id="inspectorItemsTextarea"
+              class="inspector-textarea"
+              readonly
+              aria-label="Elements in selected region"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <strong>ResploVenn</strong>
+      <span class="footer-sep">·</span>
+      <span>Visualize intersections. Discover connections.</span>
+      <span class="footer-sep">·</span>
+      <span class="footer-powered">Powered by Resploration</span>
+    </div>
+    <p class="footer-note">Pilot Trial · Built for researchers & students · 100% browser-based — your data never leaves your device.</p>
+  </footer>
+
+  <div id="helpPopover" class="help-popover" role="tooltip" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
