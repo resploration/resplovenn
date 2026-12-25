@@ -1,47 +1,63 @@
 # ResploVenn
 
-> **Visualize intersections. Discover connections.**
-> *Powered by Resploration*
+**Visualize intersections. Discover connections.**  
+*Powered by Resploration*
 
-An interactive, privacy-first Venn diagram web tool for **researchers and students**, supporting **2, 3, and 4 sets** (up to 15 unique intersections) with full color customization, draggable set titles, font styling, and publication-ready exports.
+**Live Tool:** [https://resploration.github.io/resplovenn/](https://resploration.github.io/resplovenn/)
 
-> **100% browser-based** — all calculations run locally on your device. No data is uploaded to any server.
+ResploVenn is a free, interactive Venn diagram web application designed for **researchers, educators, and students**. Compare up to **4 sets** with full color customization, draggable labels, editable typography, and publication-ready exports — with **zero installation** and **complete data privacy**.
 
-## Run Locally
+> **Private by design:** All calculations run locally in your web browser. Your lists and research data are never uploaded to any server.
 
-Double-click **[`index.html`](index.html)** to open ResploVenn directly in Chrome, Edge, Firefox, or Safari. No installation, build step, or internet connection is required.
+---
 
-## Deploy on GitHub Pages (Pilot Trial)
+## Key Features
 
-1. Create a new public repository on GitHub (for example, `resplovenn`).
-2. Upload all files inside this folder (`index.html`, `styles.css`, `app.js`, `README.md`, and `.nojekyll`) to the root of the repository (branch: `main`).
-3. Go to **Settings → Pages**:
-   - Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-   - Select Branch **`main`** and folder **`/ (root)`**, then click **Save**.
-4. Wait ~1 minute and your pilot app will be live at:
-   `https://<your-github-username>.github.io/<repo-name>/`
-
-> All asset paths are relative (`styles.css`, `app.js`) and `.nojekyll` is included so GitHub Pages serves the site cleanly from any subpath.
-
-## Features
-
-- **Starts Blank with `SET-A`–`SET-D`** — Ready for your own data with editable names. Click **Sample Data** anytime to preview an example gene dataset.
-- **2, 3, and 4-Set Venn Diagrams** — Overlapping circles for 2 & 3 sets and a mathematically verified symmetrical 4-ellipse layout for 4 sets (all 15 distinct regions clearly visible and clickable).
-- **Draggable Set Titles** — Drag any set title directly on the diagram to position it wherever you want; click **Reset Titles** (or **Reset Pos**) to snap back.
-- **Font Style & Size Controls** — Click any set title or region number inside the diagram (or tick **Set Names** / **Counts**) to adjust font family, size, **Bold**, *Italic*, and color (or **Auto** high-contrast).
-- **Interactive `?` Help Icons** — Hover or click any **`?`** button for step-by-step instructions.
+- **2, 3, and 4-Set Venn Diagrams** — Overlapping circles for 2 & 3 sets and a balanced, symmetrical 4-ellipse layout for 4 sets (all 15 unique intersections clearly visible and clickable).
 - **Rich Color Customization**:
-  - **9 Preset Palettes**: Resploration (brand palette), Vibrant, Okabe-Ito (colorblind-safe), Pastel, Ocean, Sunset, Botanical, Neon, and Greyscale — plus **Shuffle**.
-  - **Individual Set Color Pickers**: Color picker + hex input for every set.
-  - **Custom Per-Region Fill Overrides**: Paint any single intersection (e.g., `ABCD`) with its own color and opacity.
-  - **Opacity & Blend Modes**: `0–100%` fill opacity and `Multiply`, `Normal`, `Darken`, or `Screen` blending.
-  - **Borders, Canvas & Labels**: Solid/dashed border styles, custom background colors (including dark mode and transparent export), and auto-contrast or manual text colors.
-- **Exports**: **SVG** (editable vector), **Copy SVG**, **PNG** (high-res `2280×1740`), **CSV** summary table, and per-region `.txt` downloads.
+  - **9 Curated Palettes** — *Resploration*, *Vibrant*, *Okabe-Ito* (colorblind-safe), *Pastel*, *Ocean*, *Sunset*, *Botanical*, *Neon*, and *Greyscale*, plus a one-click **Shuffle** button.
+  - **Individual Set Colors** — Full color picker and hex input for each set.
+  - **Per-Region Color Overrides** — Click any overlap (e.g., the center intersection) to highlight it with its own custom color and opacity.
+  - **Opacity, Blending & Borders** — Adjustable fill opacity (`0–100%`), blend modes (`Multiply`, `Normal`, `Darken`, `Screen`), solid/dashed borders, custom canvas backgrounds (including dark and transparent), and automatic high-contrast text.
+- **Draggable Set Titles** — Drag any set title directly on the diagram to position it exactly where you want, and snap back anytime with **Reset Titles**.
+- **Font Style & Size Controls** — Click any set title or region number on the diagram (or toggle **Set Names** / **Counts**) to adjust font family, size, **Bold**, *Italic*, and color.
+- **Built-In `?` Help Guide** — Hover or click any `?` icon throughout the interface for step-by-step instructions.
+- **Interactive Region Inspection** — Hover for live previews, or click any region or summary table row to search, copy, or download its unique items.
 
-## Files
+---
 
-- `index.html` — Main application page with ResploVenn branding, favicon, and Open Graph tags
-- `styles.css` — Layout, styling, and responsive design
-- `app.js` — Set math, SVG Venn rendering, draggable titles, font controls, `?` help system, and exports
-- `.nojekyll` — Ensures clean static hosting on GitHub Pages
-- `README.md` — Usage and GitHub Pages deployment guide
+## Quick Start
+
+1. Open **[ResploVenn](https://resploration.github.io/resplovenn/)**.
+2. Choose **2 Sets**, **3 Sets**, or **4 Sets** in the top bar.
+3. Rename **`SET-A` – `SET-D`** and paste your items (or upload `.txt`, `.csv`, or `.tsv` files). Click **Sample Data** anytime to try an example dataset.
+4. Customize colors, drag set titles, click titles or numbers to adjust fonts, and click any region to inspect its shared items.
+5. Export your figure or table using **SVG**, **Copy SVG**, **PNG**, or **Export CSV**.
+
+---
+
+## Input & Parsing Options
+
+- **Supported Separators:** Auto-detects newlines, commas, semicolons, and tabs (or choose a specific delimiter under *Parsing Options*).
+- **Automatic Deduplication:** Duplicate items within the same set are counted once.
+- **Flexible Matching:** Toggle *Case-sensitive matching* and *Trim surrounding spaces* as needed.
+
+---
+
+## Exports
+
+| Format | Description |
+| :--- | :--- |
+| **SVG** | Editable vector file for Illustrator, Inkscape, or PowerPoint |
+| **Copy SVG** | Copies clean SVG markup directly to your clipboard |
+| **PNG** | High-resolution raster image (`2280 × 1740 px`) with optional transparent background |
+| **CSV** | Full summary table with region IDs, descriptions, counts, percentages, and element lists |
+| **`.txt`** | Download items from any individually selected region |
+
+---
+
+## About Resploration
+
+ResploVenn is part of **Resploration** — an initiative to build accessible, browser-based graphing and analysis tools for researchers and students.
+
+*This is a pilot release.* Have feedback, feature requests, or a bug to report? Please open an issue in this repository.
